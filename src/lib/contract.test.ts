@@ -86,3 +86,26 @@ describe('runContractCheck (T1-T8, now = 08:00)', () => {
     ]);
   });
 });
+
+describe('Regression: duration limit feedback (Issue #2)', () => {
+  it('121 minutes: invalid / too-long, message names the requested value and the maximum', () => {
+    const res = runContractCheck('12:00', 121, false, BOOKINGS, NOW, ROOM);
+    expect(res.status).toBe('invalid');
+    expect(res.available).toBe(false);
+    expect(res.reasonCode).toBe('too-long');
+    expect(res.message).toContain('121');
+    expect(res.message).toContain('120');
+  });
+
+  it('120 minutes is the boundary: available at 12:00 (12:00-14:00)', () => {
+    const res = runContractCheck('12:00', 120, false, BOOKINGS, NOW, ROOM);
+    expect(res.status).toBe('available');
+    expect(res.reasonCode).toBe('ok');
+  });
+
+  it('0 minutes: invalid / not-ordered', () => {
+    const res = runContractCheck('12:00', 0, false, BOOKINGS, NOW, ROOM);
+    expect(res.status).toBe('invalid');
+    expect(res.reasonCode).toBe('not-ordered');
+  });
+});
