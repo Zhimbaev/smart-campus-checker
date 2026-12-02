@@ -54,9 +54,9 @@ export function checkContractAvailability(
 // Part 3: message mapping. Fixed plain text per reason code.
 export function mapContractMessage(
   code: ContractReasonCode,
-  opts: { roomName: string; startTime: string; endTime: string; now: number },
+  opts: { roomName: string; startTime: string; endTime: string; now: number; duration: number },
 ): string {
-  const { roomName, startTime, endTime, now } = opts;
+  const { roomName, startTime, endTime, now, duration } = opts;
   switch (code) {
     case 'ok':
       return `${roomName} is available from ${startTime} to ${endTime}. This is a check only; no booking was created.`;
@@ -65,7 +65,7 @@ export function mapContractMessage(
     case 'not-ordered':
       return 'Duration must be greater than 0 minutes.';
     case 'too-long':
-      return `Duration must be at most ${MAX_BOOKING_MINUTES} minutes.`;
+      return `Requested duration is ${duration} minutes, but the maximum is ${MAX_BOOKING_MINUTES} minutes. Please choose ${MAX_BOOKING_MINUTES} minutes or less.`;
     case 'out-of-day':
       return `The slot ${startTime} to ${endTime} must stay within a single day (00:00–24:00).`;
     case 'in-past':
@@ -91,7 +91,7 @@ export function runContractCheck(
       available: false,
       status: 'invalid',
       reasonCode: validationError,
-      message: mapContractMessage(validationError, { roomName, startTime, endTime: '', now }),
+      message: mapContractMessage(validationError, { roomName, startTime, endTime: '', now, duration }),
     };
   }
 
@@ -109,6 +109,6 @@ export function runContractCheck(
     available: ok,
     status,
     reasonCode: code,
-    message: mapContractMessage(code, { roomName, startTime, endTime, now }),
+    message: mapContractMessage(code, { roomName, startTime, endTime, now, duration }),
   };
 }
